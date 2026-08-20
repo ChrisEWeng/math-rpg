@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ckknight3d01"]
+
+[ext_resource type="Script" path="res://scripts/knight_3d.gd" id="1_k3d"]
+
+[node name="Knight3D" type="Node3D"]
+script = ExtResource("1_k3d")

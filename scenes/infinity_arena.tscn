@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://cbinfinityarena01"]
+
+[ext_resource type="Script" path="res://scripts/infinity_arena.gd" id="1_ia"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/bg_forest.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy_goblin.png" id="3_gob"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spark.png" id="4_spk"]
+[ext_resource type="PackedScene" path="res://scenes/entities/knight.tscn" id="5_kn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/infinity_hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/math_parry_prompt.tscn" id="8_pp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/battle_result_modal.tscn" id="9_rm"]
+
+[node name="InfinityArena" type="Node2D"]
+script = ExtResource("1_ia")
+
+[node name="Background" type="TextureRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+texture = ExtResource("2_bg")
+expand_mode = 1
+
+[node name="BossContainer" type="Node2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="BossSprite" type="Sprite2D" parent="BossContainer"]
+scale = Vector2(2.4, 2.4)
+texture = ExtResource("3_gob")
+
+[node name="HitSparks" type="CPUParticles2D" parent="BossContainer"]
+emitting = false
+amount = 16
+one_shot = true
+explosiveness = 0.9
+texture = ExtResource("4_spk")
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 300)
+initial_velocity_min = 120.0
+initial_velocity_max = 240.0
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+
+[node name="Knight" parent="." instance=ExtResource("5_kn")]
+position = Vector2(380, 560)
+scale = Vector2(1.3, 1.3)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="InfinityHUD" parent="CanvasLayer" instance=ExtResource("7_hud")]
+
+[node name="MathParryPrompt" parent="CanvasLayer" instance=ExtResource("8_pp")]
+visible = false
+
+[node name="BattleResultModal" parent="CanvasLayer" instance=ExtResource("9_rm")]
+visible = false

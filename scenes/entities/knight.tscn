@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://cbknightentity01"]
+
+[ext_resource type="Script" path="res://scripts/knight.gd" id="1_knight"]
+[ext_resource type="Texture2D" path="res://assets/sprites/knight_idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="3_slash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spark.png" id="4_spark"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fire_fx.png" id="5_fire"]
+[ext_resource type="Texture2D" path="res://assets/sprites/thunder_fx.png" id="6_thun"]
+
+[node name="Knight" type="Node2D"]
+script = ExtResource("1_knight")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -64)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("2_idle")
+
+[node name="SlashSprite" type="Sprite2D" parent="."]
+visible = false
+z_index = 10
+position = Vector2(100, -64)
+texture = ExtResource("3_slash")
+
+[node name="SparkParticles" type="CPUParticles2D" parent="."]
+z_index = 12
+position = Vector2(100, -64)
+emitting = false
+amount = 16
+one_shot = true
+explosiveness = 0.9
+texture = ExtResource("4_spark")
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 200)
+initial_velocity_min = 120.0
+initial_velocity_max = 240.0
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+
+[node name="FireParticles" type="CPUParticles2D" parent="."]
+z_index = 12
+position = Vector2(100, -64)
+emitting = false
+amount = 20
+one_shot = true
+explosiveness = 0.85
+texture = ExtResource("5_fire")
+direction = Vector2(0, -1)
+spread = 120.0
+gravity = Vector2(0, -100)
+initial_velocity_min = 100.0
+initial_velocity_max = 220.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+
+[node name="ThunderParticles" type="CPUParticles2D" parent="."]
+z_index = 12
+position = Vector2(100, -64)
+emitting = false
+amount = 16
+one_shot = true
+explosiveness = 0.95
+texture = ExtResource("6_thun")
+direction = Vector2(0, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 150.0
+initial_velocity_max = 280.0
+scale_amount_min = 0.8
+scale_amount_max = 1.5

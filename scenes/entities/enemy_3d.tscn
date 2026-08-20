@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://ckenemy3d01"]
+
+[ext_resource type="Script" path="res://scripts/enemy_3d.gd" id="1_e3d"]
+
+[node name="Enemy3D" type="Node3D"]
+script = ExtResource("1_e3d")
+enemy_type = "goblin"

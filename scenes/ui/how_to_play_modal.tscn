@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://cbhowtoplaymodal01"]
+
+[ext_resource type="Script" path="res://scripts/how_to_play_modal.gd" id="1_hpm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay"]
+bg_color = Color(0.04, 0.05, 0.08, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+bg_color = Color(0.1, 0.12, 0.22, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.7, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.7)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_norm"]
+bg_color = Color(0.18, 0.22, 0.35, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.55, 0.8, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HowToPlayModal" type="Control"]
+z_index = 120
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hpm")
+
+[node name="Overlay" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_overlay")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(720, 480)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/ModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "HOW TO PLAY: INFINITY ARITHMANCY DUELS"
+horizontal_alignment = 1
+
+[node name="RulesText" type="RichTextLabel" parent="CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[color=#77ddff]1. MATH PARRY:[/color]
+• Monsters telegraph attacks with a red aura and an arithmetic challenge!
+• [b]Parry with keys [1], [2], [3], [4] or tap the correct answer[/b] before the timer runs out.
+• [color=#ffd700]CORRECT ANSWER[/color] deals counter damage to the monster!
+• Wrong answers or timeout lets the monster strike — you lose a heart!
+
+[color=#77ddff]2. STREAKS & CRIT MULTIPLIERS:[/color]
+• Consecutive correct answers build your streak combo:
+  • [b]Streak 1[/b]: Arcane Strike (1.4x)
+  • [b]Streak 2[/b]: Flame Blade (2.0x — deals 2 hearts!)
+  • [b]Streak 3+[/b]: Divine Thunder (2.8x+ — deals 2 hearts!)
+
+[color=#77ddff]3. HEARTS:[/color]
+• Sir Knight has 3 hearts — lose them all and it's game over!
+• Bosses have stage-based hearts (3 to 6) — drain them all to win!
+• No potions, no dodging — pure math reflexes!
+
+[color=#77ddff]4. PROGRESSION:[/color]
+• Complete stages to unlock the next one.
+• Earn gold from victories to buy cosmetic knight skins.
+• Build your rank from Novice to Math Paladin by solving problems!"
+
+[node name="BtnCloseHelp" type="Button" parent="CenterContainer/ModalPanel/VBox"]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_norm")
+text = "Got It! Let's Slay"

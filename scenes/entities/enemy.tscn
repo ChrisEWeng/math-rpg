@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://cbenemyentity01"]
+
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy_goblin.png" id="2_gob"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spark.png" id="3_spark"]
+
+[node name="Enemy" type="Node2D"]
+script = ExtResource("1_enemy")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -64)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("2_gob")
+
+[node name="NameLabel" type="Label" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -180.0
+offset_right = 120.0
+offset_bottom = -155.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "Goblin Scout"
+horizontal_alignment = 1
+
+[node name="HeartsLabel" type="Label" parent="."]
+offset_left = -120.0
+offset_top = -160.0
+offset_right = 120.0
+offset_bottom = -130.0
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "❤️❤️❤️"
+horizontal_alignment = 1
+
+[node name="HitParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -64)
+emitting = false
+amount = 14
+one_shot = true
+explosiveness = 0.9
+texture = ExtResource("3_spark")
+direction = Vector2(0, -1)
+spread = 160.0
+gravity = Vector2(0, 300)
+initial_velocity_min = 100.0
+initial_velocity_max = 200.0
+scale_amount_min = 0.5
+scale_amount_max = 1.0

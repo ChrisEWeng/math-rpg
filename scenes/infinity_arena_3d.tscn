@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://cbinfinityarena3d01"]
+
+[ext_resource type="Script" path="res://scripts/infinity_arena_3d.gd" id="1_ia3"]
+[ext_resource type="Script" path="res://scripts/arena_env_3d.gd"    id="2_ae3"]
+[ext_resource type="Script" path="res://scripts/knight_3d.gd"        id="3_k3d"]
+[ext_resource type="Script" path="res://scripts/enemy_3d.gd"         id="4_e3d"]
+[ext_resource type="Script" path="res://scripts/infinity_hud.gd"     id="5_hud"]
+[ext_resource type="Script" path="res://scripts/math_parry_prompt.gd" id="6_mpp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/infinity_hud.tscn"       id="7_hudscn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/math_parry_prompt.tscn"  id="8_mppscn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/battle_result_modal.tscn" id="9_brmscn"]
+
+[sub_resource type="Environment" id="Env_01"]
+background_mode = 1
+background_color = Color(0.04, 0.03, 0.06, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.12, 0.10, 0.16, 1)
+ambient_light_energy = 0.55
+glow_enabled = true
+glow_intensity = 0.65
+glow_bloom = 0.08
+fog_enabled = true
+fog_density = 0.006
+
+[sub_resource type="CameraAttributesPractical" id="CamAttr_01"]
+exposure_sensitivity = 100.0
+auto_exposure_enabled = false
+dof_blur_far_enabled = false
+
+[sub_resource type="BoxShape3D" id="HitBox_boss"]
+size = Vector3(1.2, 2.2, 1.0)
+
+[node name="InfinityArena3D" type="Node3D"]
+script = ExtResource("1_ia3")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_01")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+position = Vector3(0, 8, 0)
+rotation_degrees = Vector3(-45, 30, 0)
+light_color = Color(1.0, 0.95, 0.85, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="ArenaEnv" type="Node3D" parent="."]
+script = ExtResource("2_ae3")
+stage_id = 1
+
+[node name="Enemy3D" type="Node3D" parent="."]
+position = Vector3(0.0, 0.0, -4.5)
+script = ExtResource("4_e3d")
+enemy_type = "goblin"
+
+[node name="BossHitArea" type="Area3D" parent="Enemy3D"]
+position = Vector3(0, 0.9, 0)
+
+[node name="BossHitShape" type="CollisionShape3D" parent="Enemy3D/BossHitArea"]
+shape = SubResource("HitBox_boss")
+
+[node name="HitSparks3D" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 22
+one_shot = true
+explosiveness = 0.92
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -7, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.5
+scale_amount_min = 0.06
+scale_amount_max = 0.18
+color = Color(1.0, 0.85, 0.3, 1)
+
+[node name="Knight3D" type="Node3D" parent="."]
+position = Vector3(0.6, 0.0, 1.5)
+script = ExtResource("3_k3d")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+position = Vector3(0.35, 1.35, 0.0)
+
+[node name="DuelCamera" type="Camera3D" parent="CameraPivot"]
+position = Vector3(0.0, 0.5, 5.0)
+rotation_degrees = Vector3(-7.0, 0.0, 0.0)
+fov = 68.0
+near = 0.05
+attributes = SubResource("CamAttr_01")
+
+[node name="HUDCanvas" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="InfinityHUD" parent="HUDCanvas" instance=ExtResource("7_hudscn")]
+
+[node name="MathParryPrompt" parent="HUDCanvas" instance=ExtResource("8_mppscn")]
+visible = false
+
+[node name="BattleResultModal" parent="HUDCanvas" instance=ExtResource("9_brmscn")]
+visible = false
+
+[node name="TrailCanvas" type="Control" parent="HUDCanvas"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

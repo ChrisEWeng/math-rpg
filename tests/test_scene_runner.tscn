@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cbscenerunner01"]
+
+[ext_resource type="Script" path="res://tests/test_scene_runner.gd" id="1_tsr"]
+
+[node name="TestSceneRunner" type="Node"]
+script = ExtResource("1_tsr")
