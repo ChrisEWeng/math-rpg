@@ -47,11 +47,11 @@ func show_victory(stage_data: Dictionary, gold_gained: int) -> void:
 	visible = true
 	_kill_tween()
 
-	var rank_upped: bool = GameState.did_rank_up()
-	var new_rank_title: String = GameState.get_rank_title()
-	var new_rank_color: Color = GameState.get_rank_color()
-	var next_rank: Dictionary = GameState.get_next_rank()
-	var progress: float = GameState.get_rank_progress()
+	var rank_upped: bool = GameState.profile.did_rank_up()
+	var new_rank_title: String = GameState.profile.get_rank_title()
+	var new_rank_color: Color = GameState.profile.get_rank_color()
+	var next_rank: Dictionary = GameState.profile.get_next_rank()
+	var progress: float = GameState.profile.get_rank_progress()
 
 	title_label.text = "🏆 VICTORY!"
 	title_label.modulate = Color(1.0, 0.85, 0.2)
@@ -65,11 +65,11 @@ func show_victory(stage_data: Dictionary, gold_gained: int) -> void:
 	stats_panel.modulate.a = 0.0
 
 	stat1_label.text = "Problems Solved"
-	stat1_value.text = str(GameState.total_math_solved)
+	stat1_value.text = str(GameState.profile.total_math_solved)
 	stat2_label.text = "Best Streak"
-	stat2_value.text = str(GameState.math_streak_record)
+	stat2_value.text = str(GameState.profile.math_streak_record)
 	stat3_label.text = "Enemies Slain"
-	stat3_value.text = str(GameState.total_enemies_defeated)
+	stat3_value.text = str(GameState.profile.total_enemies_defeated)
 
 	gold_label.text = "💰 +0 Gold"
 	gold_label.visible = true
@@ -81,13 +81,13 @@ func show_victory(stage_data: Dictionary, gold_gained: int) -> void:
 	rank_title_label.modulate = new_rank_color
 
 	progress_fill.size = Vector2.ZERO
-	if GameState.get_rank_index() >= GameState.RANK_TABLE.size() - 1:
+	if GameState.profile.get_rank_index() >= GameState.profile.RANK_TABLE.size() - 1:
 		rank_next_label.text = "MAX RANK ACHIEVED!"
 		rank_next_label.modulate = new_rank_color
 	else:
 		rank_next_label.text = "Next: %s (%d/%d)" % [
 			next_rank["title"],
-			GameState.total_math_solved,
+			GameState.profile.total_math_solved,
 			next_rank["required"],
 		]
 
@@ -97,8 +97,8 @@ func show_victory(stage_data: Dictionary, gold_gained: int) -> void:
 		rank_up_label.text = "⬆️ RANK UP! %s" % new_rank_title
 		rank_up_label.modulate = Color(1.0, 0.85, 0.2)
 
-	btn_next.visible = (GameState.current_encounter_index + 1 < GameState.ENCOUNTERS_PER_STAGE) or (GameState.current_stage_id < 4)
-	btn_next.text = "⚔️ Next Encounter" if (GameState.current_encounter_index + 1 < GameState.ENCOUNTERS_PER_STAGE) else "⚔️ Next Stage"
+	btn_next.visible = (GameState.stages.current_encounter_index + 1 < GameState.stages.ENCOUNTERS_PER_STAGE) or (GameState.stages.current_stage_id < 4)
+	btn_next.text = "⚔️ Next Encounter" if (GameState.stages.current_encounter_index + 1 < GameState.stages.ENCOUNTERS_PER_STAGE) else "⚔️ Next Stage"
 	btn_retry.visible = false
 	btn_shop.visible = true
 	btn_map.visible = true

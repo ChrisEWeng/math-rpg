@@ -57,7 +57,7 @@ func setup(stage_data: Dictionary) -> void:
 	_update_hearts_display()
 
 func _update_hearts_display() -> void:
-	hearts_label.text = GameState.get_enemy_hearts_display(current_hearts, max_hearts)
+	hearts_label.text = GameState.profile.get_enemy_hearts_display(current_hearts, max_hearts)
 
 func take_damage(hearts_amount: int) -> void:
 	current_hearts = maxi(0, current_hearts - hearts_amount)

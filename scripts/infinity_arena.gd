@@ -26,7 +26,7 @@ func _ready() -> void:
 	state.reinit_callback = init_duel
 
 	math_parry_prompt.parry_resolved.connect(state.on_parry_resolved)
-	init_duel(GameState.current_stage_id, GameState.current_encounter_index)
+	init_duel(GameState.stages.current_stage_id, GameState.stages.current_encounter_index)
 
 func _process(delta: float) -> void:
 	if shake_amount > 0.0:
@@ -70,7 +70,7 @@ func init_duel(stage_id: int, encounter_idx: int = 0) -> void:
 	knight.set_pose("idle")
 
 	infinity_hud.setup_boss(state.stage_data.get("enemy_name", "Monster"), state.boss_max_hearts,
-		GameState.current_encounter_index + 1, GameState.ENCOUNTERS_PER_STAGE)
+		GameState.stages.current_encounter_index + 1, GameState.stages.ENCOUNTERS_PER_STAGE)
 	infinity_hud.update_player_hud()
 
 func _start_monster_windup() -> void:
@@ -79,7 +79,7 @@ func _start_monster_windup() -> void:
 
 	state.current_state = ArenaBase.DuelState.MONSTER_WINDUP
 	var tier: int = state.stage_data.get("tier", 0)
-	var problem := MathEngine.generate_problem(tier)
+	var problem := MathGenerator.generate_problem(tier)
 
 	var tween := create_tween()
 	tween.tween_property(boss_sprite, "scale", boss_sprite.scale * 1.15, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -130,14 +130,14 @@ func _on_parry_fail() -> void:
 	tween.tween_callback(func():
 		GameState.play_sfx("hit")
 		_spawn_floating_text("💔 HEART LOST!", knight.position + Vector2(0, -90), Color(1.0, 0.3, 0.3), true)
-		var dead: bool = GameState.lose_heart()
+		var dead: bool = GameState.profile.lose_heart()
 		if dead:
 			_handle_defeat()
 	)
 	tween.tween_interval(0.2)
 	tween.tween_property(boss_container, "position", boss_base_pos, 0.25)
 	tween.tween_callback(func():
-		if GameState.player_hearts > 0:
+		if GameState.profile.player_hearts > 0:
 			state._trigger_state(ArenaBase.DuelState.IDLE_WAIT)
 	)
 
@@ -161,9 +161,9 @@ func _handle_victory() -> void:
 	knight.play_victory()
 
 	var gold_reward: int = state.stage_data.get("gold_reward", 50)
-	GameState.add_gold(gold_reward)
-	if GameState.is_final_encounter():
-		GameState.complete_stage(GameState.current_stage_id)
+	GameState.profile.add_gold(gold_reward)
+	if GameState.stages.is_final_encounter():
+		GameState.complete_stage(GameState.stages.current_stage_id)
 
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(boss_sprite, "modulate:a", 0.0, 0.8)

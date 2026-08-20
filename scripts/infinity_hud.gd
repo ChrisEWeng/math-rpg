@@ -21,17 +21,17 @@ func _ready() -> void:
 func setup_boss(boss_name: String, max_hearts: int, encounter_num: int = 1, total: int = 1) -> void:
 	var encounter_text: String = " (Encounter %d/%d)" % [encounter_num, total] if total > 1 else ""
 	boss_name_label.text = "👹 %s%s" % [boss_name.to_upper(), encounter_text]
-	boss_hearts_label.text = GameState.get_enemy_hearts_display(max_hearts, max_hearts)
+	boss_hearts_label.text = GameState.profile.get_enemy_hearts_display(max_hearts, max_hearts)
 	combo_hits = 0
 	_update_combo_ui()
 
 func update_boss_hearts(current: int, maximum: int) -> void:
-	boss_hearts_label.text = GameState.get_enemy_hearts_display(current, maximum)
+	boss_hearts_label.text = GameState.profile.get_enemy_hearts_display(current, maximum)
 
 func update_player_hud() -> void:
-	player_name_label.text = "Sir Knight — %s" % GameState.get_rank_title()
-	player_name_label.modulate = GameState.get_rank_color()
-	hearts_label.text = GameState.get_hearts_display()
+	player_name_label.text = "Sir Knight — %s" % GameState.profile.get_rank_title()
+	player_name_label.modulate = GameState.profile.get_rank_color()
+	hearts_label.text = GameState.profile.get_hearts_display()
 
 func register_hit(_multiplier: float = 1.0, _element: String = "arcane") -> void:
 	combo_hits += 1

@@ -33,10 +33,10 @@ func setup_result_modal(modal: BattleResultModal) -> void:
 	modal.open_shop_requested.connect(_on_open_shop)
 
 func init_duel_base(stage_id: int, encounter_idx: int = 0) -> void:
-	GameState.current_stage_id = stage_id
-	GameState.current_encounter_index = encounter_idx
-	GameState.snapshot_rank()
-	stage_data = GameState.get_encounter_data(stage_id, encounter_idx)
+	GameState.stages.current_stage_id = stage_id
+	GameState.stages.current_encounter_index = encounter_idx
+	GameState.profile.snapshot_rank()
+	stage_data = GameState.stages.get_encounter_data(stage_id, encounter_idx)
 	boss_max_hearts = stage_data.get("hearts", 3)
 	boss_current_hearts = boss_max_hearts
 	current_streak = 0
@@ -52,11 +52,11 @@ func _trigger_state(new_state: DuelState) -> void:
 			idle_wait_timer = randf_range(1.2, 2.0)
 
 func eval_parry(is_correct: bool, time_spent: float, time_limit: float) -> Dictionary:
-	last_eval = MathEngine.evaluate_combat_outcome(10, is_correct, time_spent, time_limit, current_streak)
+	last_eval = CombatEvaluator.evaluate_combat_outcome(10, is_correct, time_spent, time_limit, current_streak)
 	current_streak = last_eval["new_streak"]
 	current_multiplier = last_eval["multiplier"]
 	current_element = last_eval["element"]
-	GameState.record_math_result(is_correct, current_streak)
+	GameState.profile.record_math_result(is_correct, current_streak)
 	return last_eval
 
 func on_parry_resolved(is_correct: bool, time_spent: float, time_limit: float, _problem: Dictionary) -> void:
@@ -67,21 +67,21 @@ func on_parry_resolved(is_correct: bool, time_spent: float, time_limit: float, _
 
 func _on_next_stage() -> void:
 	battle_result_modal.visible = false
-	GameState.current_encounter_index += 1
-	if GameState.current_encounter_index < GameState.ENCOUNTERS_PER_STAGE:
-		reinit_callback.call(GameState.current_stage_id, GameState.current_encounter_index)
-	elif GameState.current_stage_id < 4:
-		GameState.current_stage_id += 1
-		GameState.current_encounter_index = 0
-		reinit_callback.call(GameState.current_stage_id, 0)
+	GameState.stages.current_encounter_index += 1
+	if GameState.stages.current_encounter_index < GameState.stages.ENCOUNTERS_PER_STAGE:
+		reinit_callback.call(GameState.stages.current_stage_id, GameState.stages.current_encounter_index)
+	elif GameState.stages.current_stage_id < 4:
+		GameState.stages.current_stage_id += 1
+		GameState.stages.current_encounter_index = 0
+		reinit_callback.call(GameState.stages.current_stage_id, 0)
 	else:
 		SceneManager.change_scene("res://scenes/dungeon_map.tscn")
 
 func _on_retry() -> void:
 	battle_result_modal.visible = false
-	GameState.player_hearts = GameState.player_max_hearts
+	GameState.profile.player_hearts = GameState.profile.player_max_hearts
 	GameState.stats_changed.emit()
-	reinit_callback.call(GameState.current_stage_id, GameState.current_encounter_index)
+	reinit_callback.call(GameState.stages.current_stage_id, GameState.stages.current_encounter_index)
 
 func _on_return_to_map() -> void:
 	SceneManager.change_scene("res://scenes/dungeon_map.tscn")

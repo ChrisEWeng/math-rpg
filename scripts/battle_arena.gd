@@ -26,7 +26,7 @@ func _ready() -> void:
 	battle_result_modal.retry_requested.connect(_on_retry_requested)
 	battle_result_modal.open_shop_requested.connect(_on_open_shop_requested)
 	
-	init_battle(GameState.current_stage_id, GameState.current_encounter_index)
+	init_battle(GameState.stages.current_stage_id, GameState.stages.current_encounter_index)
 
 func _process(delta: float) -> void:
 	if shake_amount > 0.0:
@@ -39,10 +39,10 @@ func shake_camera(amount: float = 12.0) -> void:
 	shake_amount = amount
 
 func init_battle(stage_id: int, encounter_idx: int = 0) -> void:
-	GameState.current_stage_id = stage_id
-	GameState.current_encounter_index = encounter_idx
-	GameState.snapshot_rank()
-	stage_data = GameState.get_encounter_data(stage_id, encounter_idx)
+	GameState.stages.current_stage_id = stage_id
+	GameState.stages.current_encounter_index = encounter_idx
+	GameState.profile.snapshot_rank()
+	stage_data = GameState.stages.get_encounter_data(stage_id, encounter_idx)
 	
 	current_streak = 0
 	is_battle_over = false
@@ -74,17 +74,17 @@ func _on_hud_action_selected(action_name: String) -> void:
 	match action_name:
 		"slash":
 			var tier = stage_data.get("tier", 0)
-			var problem = MathEngine.generate_problem(tier)
+			var problem = MathGenerator.generate_problem(tier)
 			math_prompt.show_prompt(problem, current_streak, "⚔️ MATH CRITICAL SLASH")
 		"spell":
 			var tier = mini(3, stage_data.get("tier", 0) + 1)
-			var problem = MathEngine.generate_problem(tier)
+			var problem = MathGenerator.generate_problem(tier)
 			math_prompt.show_prompt(problem, current_streak, "🔮 ARCANE MATH SMITE")
 
 func _on_math_problem_resolved(is_correct: bool, time_spent: float, time_limit: float, problem: Dictionary) -> void:
-	var eval = MathEngine.evaluate_combat_outcome(10, is_correct, time_spent, time_limit, current_streak)
+	var eval = CombatEvaluator.evaluate_combat_outcome(10, is_correct, time_spent, time_limit, current_streak)
 	current_streak = eval["new_streak"]
-	GameState.record_math_result(is_correct, current_streak)
+	GameState.profile.record_math_result(is_correct, current_streak)
 	combat_hud.update_streak(current_streak)
 	
 	_execute_attack_action(eval, problem)
@@ -119,12 +119,12 @@ func _execute_attack_action(eval: Dictionary, problem: Dictionary) -> void:
 			_spawn_floating_text("GLANCE -1 ❤️", enemy.position + Vector2(0, -90), Color(0.8, 0.8, 0.8), false)
 			
 			_spawn_floating_text("💔 HEART LOST!", knight.position + Vector2(0, -90), Color(1.0, 0.3, 0.3), true)
-			var dead: bool = GameState.lose_heart()
+			var dead: bool = GameState.profile.lose_heart()
 			knight.play_hurt()
 			if dead:
 				_handle_defeat()
 		)
-		
+	
 	knight.animation_finished.connect(_on_knight_attack_finished, CONNECT_ONE_SHOT)
 
 func _on_knight_attack_finished() -> void:
@@ -142,7 +142,7 @@ func _start_enemy_turn() -> void:
 	
 	enemy.play_attack(knight.position, func():
 		_spawn_floating_text("💔 HEART LOST!", knight.position + Vector2(0, -90), Color(1.0, 0.3, 0.3), true)
-		var dead: bool = GameState.lose_heart()
+		var dead: bool = GameState.profile.lose_heart()
 		shake_camera(10.0)
 		knight.play_hurt()
 		combat_hud.add_log_message("[color=#ff5555]Sir Knight lost a heart![/color]")
@@ -154,7 +154,7 @@ func _start_enemy_turn() -> void:
 	enemy.animation_finished.connect(_on_enemy_attack_finished, CONNECT_ONE_SHOT)
 
 func _on_enemy_attack_finished() -> void:
-	if GameState.player_hearts <= 0:
+	if GameState.profile.player_hearts <= 0:
 		_handle_defeat()
 	else:
 		_start_player_turn()
@@ -165,9 +165,9 @@ func _handle_victory() -> void:
 	
 	var gold_reward = stage_data.get("gold_reward", 40)
 	
-	GameState.add_gold(gold_reward)
-	if GameState.is_final_encounter():
-		GameState.complete_stage(GameState.current_stage_id)
+	GameState.profile.add_gold(gold_reward)
+	if GameState.stages.is_final_encounter():
+		GameState.complete_stage(GameState.stages.current_stage_id)
 	
 	combat_hud.add_log_message("[color=#ffd700]Enemy defeated! Gained %d Gold![/color]" % gold_reward)
 	
@@ -193,21 +193,21 @@ func _spawn_floating_text(text_msg: String, world_pos: Vector2, color: Color, is
 
 func _on_next_stage_requested() -> void:
 	battle_result_modal.visible = false
-	GameState.current_encounter_index += 1
-	if GameState.current_encounter_index < GameState.ENCOUNTERS_PER_STAGE:
-		init_battle(GameState.current_stage_id, GameState.current_encounter_index)
-	elif GameState.current_stage_id < 4:
-		GameState.current_stage_id += 1
-		GameState.current_encounter_index = 0
-		init_battle(GameState.current_stage_id, 0)
+	GameState.stages.current_encounter_index += 1
+	if GameState.stages.current_encounter_index < GameState.stages.ENCOUNTERS_PER_STAGE:
+		init_battle(GameState.stages.current_stage_id, GameState.stages.current_encounter_index)
+	elif GameState.stages.current_stage_id < 4:
+		GameState.stages.current_stage_id += 1
+		GameState.stages.current_encounter_index = 0
+		init_battle(GameState.stages.current_stage_id, 0)
 	else:
 		SceneManager.change_scene("res://scenes/dungeon_map.tscn")
 
 func _on_retry_requested() -> void:
 	battle_result_modal.visible = false
-	GameState.player_hearts = GameState.player_max_hearts
+	GameState.profile.player_hearts = GameState.profile.player_max_hearts
 	GameState.stats_changed.emit()
-	init_battle(GameState.current_stage_id, GameState.current_encounter_index)
+	init_battle(GameState.stages.current_stage_id, GameState.stages.current_encounter_index)
 
 func _on_return_to_map_requested() -> void:
 	SceneManager.change_scene("res://scenes/dungeon_map.tscn")

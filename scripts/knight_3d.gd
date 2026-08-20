@@ -36,9 +36,9 @@ var _tween: Tween
 func _ready() -> void:
 	_build_base_materials()
 	_build_body()
-	equip_armor(GameState.equipped_armor)
-	equip_helmet(GameState.equipped_helmet)
-	equip_sword(GameState.equipped_sword)
+	equip_armor(GameState.catalog.equipped_armor)
+	equip_helmet(GameState.catalog.equipped_helmet)
+	equip_sword(GameState.catalog.equipped_sword)
 	set_pose("idle")
 
 func _process(delta: float) -> void:
@@ -214,7 +214,7 @@ func equip_armor(armor_id: String) -> void:
 	# Move armor_root before shield in tree order
 	move_child(_armor_root, 0)
 
-	var data: Dictionary = GameState.COSMETIC_DATA.get(armor_id, {})
+	var data: Dictionary = GameState.catalog.COSMETIC_DATA.get(armor_id, {})
 	if data.is_empty():
 		_build_armor_plate()
 		return
@@ -307,7 +307,7 @@ func equip_helmet(helmet_id: String) -> void:
 	_helmet_root = Node3D.new()
 	add_child(_helmet_root)
 
-	var data: Dictionary = GameState.COSMETIC_DATA.get(helmet_id, {})
+	var data: Dictionary = GameState.catalog.COSMETIC_DATA.get(helmet_id, {})
 	_mat_helmet.albedo_color = data.get("helmet_color", Color(0.78, 0.82, 0.92))
 	_mat_helmet_accent.albedo_color = data.get("visor_color", Color(1.0, 0.82, 0.2))
 	_mat_plume.albedo_color = data.get("plume_color", Color(0.9, 0.15, 0.15))
@@ -450,7 +450,7 @@ func equip_sword(sword_id: String) -> void:
 	_sword_root = Node3D.new()
 	add_child(_sword_root)
 
-	var data: Dictionary = GameState.COSMETIC_DATA.get(sword_id, {})
+	var data: Dictionary = GameState.catalog.COSMETIC_DATA.get(sword_id, {})
 	_mat_sword.albedo_color = data.get("blade_color", Color(0.65, 0.75, 1.0))
 	_mat_sword_guard.albedo_color = data.get("guard_color", Color(1.0, 0.82, 0.2))
 	_mat_leather.albedo_color = data.get("hilt_color", Color(0.35, 0.22, 0.10))

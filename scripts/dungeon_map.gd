@@ -17,11 +17,11 @@ func _ready() -> void:
 
 func update_ui() -> void:
 	stats_label.text = "🛡️ Sir Knight — %s   %s" % [
-		GameState.get_rank_title(),
-		GameState.get_hearts_display(),
+		GameState.profile.get_rank_title(),
+		GameState.profile.get_hearts_display(),
 	]
-	stats_label.modulate = GameState.get_rank_color()
-	gold_label.text = "💰 Gold: %d  |  🔥 Best Streak: %d" % [GameState.player_gold, GameState.math_streak_record]
+	stats_label.modulate = GameState.profile.get_rank_color()
+	gold_label.text = "💰 Gold: %d  |  🔥 Best Streak: %d" % [GameState.profile.player_gold, GameState.profile.math_streak_record]
 	_update_stage_cards()
 
 func _update_stage_cards() -> void:
@@ -30,8 +30,8 @@ func _update_stage_cards() -> void:
 		if not card:
 			continue
 			
-		var data = GameState.STAGE_INFO.get(stage_id, {})
-		var is_unlocked = (stage_id <= GameState.unlocked_stage)
+		var data = GameState.stages.STAGE_INFO.get(stage_id, {})
+		var is_unlocked = (stage_id <= GameState.stages.unlocked_stage)
 		
 		var title_lbl = card.get_node("VBox/TitleLabel") as Label
 		var math_lbl = card.get_node("VBox/MathTypeLabel") as Label
@@ -40,8 +40,8 @@ func _update_stage_cards() -> void:
 		var lock_overlay = card.get_node_or_null("LockOverlay") as Control
 		
 		title_lbl.text = "Stage %d: %s" % [stage_id, data.get("name", "")]
-		math_lbl.text = "📐 Math: %s" % MathEngine.TIER_NAMES.get(data.get("tier", 0), "")
-		enemy_lbl.text = "👹 %d Encounters • Boss: %s" % [GameState.ENCOUNTERS_PER_STAGE, data.get("enemy_name", "")]
+		math_lbl.text = "📐 Math: %s" % MathGenerator.TIER_NAMES.get(data.get("tier", 0), "")
+		enemy_lbl.text = "👹 %d Encounters • Boss: %s" % [GameState.stages.ENCOUNTERS_PER_STAGE, data.get("enemy_name", "")]
 		
 		if is_unlocked:
 			enter_btn.disabled = false
@@ -61,8 +61,8 @@ func _update_stage_cards() -> void:
 
 func _on_enter_stage(stage_id: int) -> void:
 	GameState.play_sfx("correct")
-	GameState.current_stage_id = stage_id
-	GameState.current_encounter_index = 0
+	GameState.stages.current_stage_id = stage_id
+	GameState.stages.current_encounter_index = 0
 	SceneManager.change_scene("res://scenes/infinity_arena_3d.tscn")
 
 func _on_shop_pressed() -> void:

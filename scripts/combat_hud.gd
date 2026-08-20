@@ -20,16 +20,16 @@ func _ready() -> void:
 	update_player_hud()
 
 func setup_stage(stage_data: Dictionary) -> void:
-	var encounter_text: String = " (Encounter %d/%d)" % [GameState.current_encounter_index + 1, GameState.ENCOUNTERS_PER_STAGE] if GameState.ENCOUNTERS_PER_STAGE > 1 else ""
-	stage_title.text = "STAGE %d%s: %s" % [GameState.current_stage_id, encounter_text, stage_data.get("name", "Dungeon").to_upper()]
+	var encounter_text: String = " (Encounter %d/%d)" % [GameState.stages.current_encounter_index + 1, GameState.stages.ENCOUNTERS_PER_STAGE] if GameState.stages.ENCOUNTERS_PER_STAGE > 1 else ""
+	stage_title.text = "STAGE %d%s: %s" % [GameState.stages.current_stage_id, encounter_text, stage_data.get("name", "Dungeon").to_upper()]
 	log_label.clear()
 	add_log_message("[color=#e6c640]Combat initiated![/color] An encounter begins with [color=#ff7777]%s[/color]." % stage_data.get("enemy_name", "Monster"))
 	update_streak(0)
 
 func update_player_hud() -> void:
-	player_name_label.text = "Sir Knight — %s" % GameState.get_rank_title()
-	player_name_label.modulate = GameState.get_rank_color()
-	hearts_label.text = GameState.get_hearts_display()
+	player_name_label.text = "Sir Knight — %s" % GameState.profile.get_rank_title()
+	player_name_label.modulate = GameState.profile.get_rank_color()
+	hearts_label.text = GameState.profile.get_hearts_display()
 
 func update_streak(streak: int) -> void:
 	if streak >= 2:

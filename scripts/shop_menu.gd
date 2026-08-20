@@ -14,19 +14,19 @@ var _preview_sword: String
 
 func _ready() -> void:
 	btn_back.pressed.connect(_on_back_pressed)
-	_preview_armor = GameState.equipped_armor
-	_preview_helmet = GameState.equipped_helmet
-	_preview_sword = GameState.equipped_sword
+	_preview_armor = GameState.catalog.equipped_armor
+	_preview_helmet = GameState.catalog.equipped_helmet
+	_preview_sword = GameState.catalog.equipped_sword
 	_rebuild_tabs()
 	update_shop_ui()
 
 func update_shop_ui() -> void:
-	gold_label.text = "Available Gold: %d" % GameState.player_gold
+	gold_label.text = "Available Gold: %d" % GameState.profile.player_gold
 	equip_label.text = "Rank: %s   |   Armor: %s   |   Helm: %s   |   Sword: %s" % [
-		GameState.get_rank_title(),
-		GameState.equipped_armor.capitalize(),
-		GameState.equipped_helmet.capitalize(),
-		GameState.equipped_sword.capitalize(),
+		GameState.profile.get_rank_title(),
+		GameState.catalog.equipped_armor.capitalize(),
+		GameState.catalog.equipped_helmet.capitalize(),
+		GameState.catalog.equipped_sword.capitalize(),
 	]
 	for tab in tabs.get_children():
 		for btn in tab.get_children():
@@ -40,7 +40,7 @@ func _on_back_pressed() -> void:
 # ── Preview ──────────────────────────────────────────────────────────────────
 
 func _preview_item(item_id: String) -> void:
-	var data: Dictionary = GameState.COSMETIC_DATA.get(item_id, {})
+	var data: Dictionary = GameState.catalog.COSMETIC_DATA.get(item_id, {})
 	var category: String = data.get("category", "")
 	match category:
 		"armor":
@@ -52,9 +52,9 @@ func _preview_item(item_id: String) -> void:
 	_apply_preview()
 
 func _preview_reset() -> void:
-	_preview_armor = GameState.equipped_armor
-	_preview_helmet = GameState.equipped_helmet
-	_preview_sword = GameState.equipped_sword
+	_preview_armor = GameState.catalog.equipped_armor
+	_preview_helmet = GameState.catalog.equipped_helmet
+	_preview_sword = GameState.catalog.equipped_sword
 	_apply_preview()
 
 func _apply_preview() -> void:
@@ -75,8 +75,8 @@ func _rebuild_tabs() -> void:
 
 func _get_items(category: String) -> Array:
 	var items: Array = []
-	for key in GameState.COSMETIC_DATA:
-		var d: Dictionary = GameState.COSMETIC_DATA[key]
+	for key in GameState.catalog.COSMETIC_DATA:
+		var d: Dictionary = GameState.catalog.COSMETIC_DATA[key]
 		if d.get("category", "") == category:
 			items.append(key)
 	return items
@@ -95,7 +95,7 @@ func _build_tab(items: Array, owned_list: Array, equip_prop: String, tab_label: 
 	scroll.add_child(grid)
 
 	for item_id in items:
-		var data: Dictionary = GameState.COSMETIC_DATA[item_id]
+		var data: Dictionary = GameState.catalog.COSMETIC_DATA[item_id]
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(card)
@@ -173,13 +173,13 @@ func _build_tab(items: Array, owned_list: Array, equip_prop: String, tab_label: 
 		card.mouse_exited.connect(_preview_reset)
 
 func _build_armor_tab() -> void:
-	_build_tab(_get_items("armor"), GameState.owned_armors, "equipped_armor", "Armor")
+	_build_tab(_get_items("armor"), GameState.catalog.owned_armors, "equipped_armor", "Armor")
 
 func _build_helmet_tab() -> void:
-	_build_tab(_get_items("helmet"), GameState.owned_helmets, "equipped_helmet", "Helmets")
+	_build_tab(_get_items("helmet"), GameState.catalog.owned_helmets, "equipped_helmet", "Helmets")
 
 func _build_sword_tab() -> void:
-	_build_tab(_get_items("sword"), GameState.owned_swords, "equipped_sword", "Swords")
+	_build_tab(_get_items("sword"), GameState.catalog.owned_swords, "equipped_sword", "Swords")
 
 # ── Button state + actions ───────────────────────────────────────────────────
 
@@ -187,10 +187,10 @@ func _update_btn(btn: Button) -> void:
 	var item_id: String = btn.get_meta("equip_key")
 	var owned_list: Array = btn.get_meta("owned_list")
 	var equip_prop: String = btn.get_meta("equip_prop")
-	var price: int = GameState.COSMETIC_DATA[item_id].get("price", 0)
+	var price: int = GameState.catalog.COSMETIC_DATA[item_id].get("price", 0)
 	var is_default: bool = price == 0
 
-	if GameState[equip_prop] == item_id:
+	if GameState.catalog[equip_prop] == item_id:
 		btn.disabled = true
 		btn.text = "Equipped"
 	elif owned_list.has(item_id):
@@ -200,18 +200,18 @@ func _update_btn(btn: Button) -> void:
 		btn.disabled = false
 		btn.text = "Equip"
 	else:
-		btn.disabled = (GameState.player_gold < price)
+		btn.disabled = (GameState.profile.player_gold < price)
 		btn.text = "Buy (%d gold)" % price
 
 func _on_item_pressed(item_id: String, owned_list: Array, equip_prop: String) -> void:
-	if owned_list.has(item_id) or GameState.COSMETIC_DATA[item_id].get("price", 0) == 0:
-		GameState[equip_prop] = item_id
+	if owned_list.has(item_id) or GameState.catalog.COSMETIC_DATA[item_id].get("price", 0) == 0:
+		GameState.catalog[equip_prop] = item_id
 		msg_label.text = "Equipped %s!" % item_id.capitalize()
 		GameState.play_sfx("correct")
-	elif GameState.player_gold >= GameState.COSMETIC_DATA[item_id]["price"]:
-		GameState.player_gold -= GameState.COSMETIC_DATA[item_id]["price"]
+	elif GameState.profile.player_gold >= GameState.catalog.COSMETIC_DATA[item_id]["price"]:
+		GameState.profile.player_gold -= GameState.catalog.COSMETIC_DATA[item_id]["price"]
 		owned_list.append(item_id)
-		GameState[equip_prop] = item_id
+		GameState.catalog[equip_prop] = item_id
 		msg_label.text = "Purchased and equipped %s!" % item_id.capitalize()
 		GameState.play_sfx("crit")
 	else:
